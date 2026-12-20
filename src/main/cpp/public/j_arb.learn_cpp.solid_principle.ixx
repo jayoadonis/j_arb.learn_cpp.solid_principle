@@ -1,0 +1,14 @@
+module;
+#include <cstdio>
+
+export module j_arb.learn_cpp.solid_principle;
+
+export import :core.IObject;
+export import :core.Object;
+
+export namespace j_arb::learn_cpp::solid_principle {
+  inline void func_ii(double y) {
+    std::fprintf(stdout, "::: func_ii(%.3f)\n", y);
+    return;
+  }
+}  // namespace j_arb::learn_cpp::solid_principles

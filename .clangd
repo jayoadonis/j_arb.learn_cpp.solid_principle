@@ -1,0 +1,23 @@
+
+
+CompileFlags:
+  Add:
+    - -std=c++20
+  Remove:
+    - -fmodules-ts
+    - -fmodule-mapper=*
+    - -fdeps-format=*
+    - /experimental:module
+    - /ifcOutput*
+    - /reference*
+    - /interface
+    - /TP
+
+---
+If:
+  PathMatch: .*\.(ixx|cppm)
+CompileFlags:
+  Add:
+    - -xc++-module
+  Remove:
+    - -xc++

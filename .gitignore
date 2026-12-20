@@ -5,6 +5,7 @@ dist/
 
 testing/
 .misc/
+.vscode/
 
 !.keep
 !.gitkeep
