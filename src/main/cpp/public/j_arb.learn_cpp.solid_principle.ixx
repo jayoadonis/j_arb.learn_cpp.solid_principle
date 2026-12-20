@@ -5,6 +5,7 @@ export module j_arb.learn_cpp.solid_principle;
 
 export import :core.IObject;
 export import :core.Object;
+export import :core.health.Metadata;
 
 export namespace j_arb::learn_cpp::solid_principle {
   inline void func_ii(double y) {

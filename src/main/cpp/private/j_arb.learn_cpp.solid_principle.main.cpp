@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <iostream>
 // #include "j_arb.learn_cpp.solid_principle.export.h"
 
 import j_arb.learn_cpp.solid_principle;
@@ -25,11 +26,11 @@ int main(int arg_c, char* arg_v[]) {
   std::fprintf(stdout, ":::1 %s\n", obj2.toString().c_str());
   std::fprintf(stdout, ":::1 %s\n", objRef1.toString().c_str());
 
-  core::Object const* objPtr1 = new core::Object();
-  core::Object const* objPtr2 = new core::Object();
-  core::IObject const* iObjPtr1 = new core::Object();
+  core::Object const* objPtr1         = new core::Object();
+  core::Object const* objPtr2         = new core::Object();
+  core::IObject const* iObjPtr1       = new core::Object();
   core::IObject const* const iObjPtr2 = iObjPtr1;
-  core::IObject& iObjRef1 = *const_cast<core::Object*>(objPtr1);
+  core::IObject& iObjRef1             = *const_cast<core::Object*>(objPtr1);
 
   std::fprintf(stdout, ":::2 %s\n", objPtr1->toString().c_str());
   std::fprintf(stdout, ":::2 %s\n", objPtr2->toString().c_str());
@@ -37,12 +38,29 @@ int main(int arg_c, char* arg_v[]) {
   std::fprintf(stdout, ":::2 %s\n", iObjPtr2->toString().c_str());
   std::fprintf(stdout, ":::3 %s\n", iObjRef1.toString().c_str());
 
+  core::health::Metadata metadata1{"heal"};
+  core::health::Metadata metadata2{"heal"};
+
+  std::fprintf(stdout, ":::4 %s\n", metadata1.equals(metadata2) ? "true" : "false");
+  std::fprintf(stdout, ":::4 %s\n", metadata1.toString().c_str());
+  std::fprintf(stdout, ":::4 %s\n", metadata2.toString().c_str());
+  
+  core::health::Metadata metadata3{"heal3"};
+  core::health::Metadata metadata4{"heal4"};
+
+  std::fprintf(stdout, ":::4 %s\n", metadata3.equals(metadata4) ? "true" : "false");
+  std::fprintf(stdout, ":::4 %s\n", metadata3.toString().c_str());
+  std::fprintf(stdout, ":::4 %s\n", metadata4.toString().c_str());
+
+  std::cout << ":::5 " << metadata3 << "\n";
+  std::cout << ":::5 " << metadata4 << "\n";
+
   delete objPtr1;
   delete objPtr2;
   delete iObjPtr1;
   iObjPtr1 = nullptr;
-  objPtr2 = nullptr;
-  objPtr1 = nullptr;
+  objPtr2  = nullptr;
+  objPtr1  = nullptr;
 
   std::fprintf(stdout, "::: %s\n", "Hi there.");
   return 0;

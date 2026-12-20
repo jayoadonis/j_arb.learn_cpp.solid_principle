@@ -45,11 +45,11 @@ else()
     VERSION "${PROJECT_VERSION}"
     SOVERSION "${PROJECT_VERSION_MAJOR}"
     ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_INSTALL_LIBDIR}"
+    "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
     LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_INSTALL_LIBDIR}"
+    "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
     RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_INSTALL_BINDIR}")
+    "$<CONFIG>/${CMAKE_INSTALL_BINDIR}")
 endif()
 
 set_target_properties(
@@ -94,12 +94,14 @@ set(_public_cxx_main_headers "")
 set(_public_cxx_main_modules
   public/${_base_filename}.ixx
   public/${_base_filename}.core.IObject.ixx
-  public/${_base_filename}.core.Object.ixx)
+  public/${_base_filename}.core.Object.ixx
+  public/${_base_filename}.core.health.Metadata.ixx)
 
 set(_private_cxx_main_headers "")
 set(_private_cxx_main_modules "")
 set(_private_cxx_main_sources 
-  private/${_base_filename}.core.Object.cpp)
+  private/${_base_filename}.core.Object.cpp
+  private/${_base_filename}.core.health.Metadata.cpp)
 
 target_sources(${PROJECT_NAME}_core
   PUBLIC
@@ -135,7 +137,7 @@ endif()
 set_target_properties(${PROJECT_NAME}_app PROPERTIES
   OUTPUT_NAME "$<LOWER_CASE:${PROJECT_NAME}-${PROJECT_VERSION}-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>"
   RUNTIME_OUTPUT_DIRECTORY
-  "${CMAKE_INSTALL_BINDIR}")
+  "$<CONFIG>/${CMAKE_INSTALL_BINDIR}")
 
 if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
   add_target_compile_options_warnings(

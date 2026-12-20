@@ -1,32 +1,42 @@
 ---
 Language: Cpp
+#REM: Google style is essentially Java-style braces/layout with 2-space indents
 BasedOnStyle: Google
 
-#REM: Indentation (2 spaces, no tabs)
+#REM: Indentation (2 Spaces)
 IndentWidth: 2
 TabWidth: 2
 UseTab: Never
-
-#REM: Java-style attached opening braces on same line
-BreakBeforeBraces: Attach
-
-#REM: Indent contents inside namespaces by 2 spaces
-NamespaceIndentation: All
-CompactNamespaces: true
-FixNamespaceComments: true
-
-#REM: Access modifiers (public:/private:) indented 1 space inside class (matches your snippet)
+ContinuationIndentWidth: 4
 AccessModifierOffset: -1
+NamespaceIndentation: All
 
-#REM: Line wrapping & spacing
-ColumnLimit: 100
+#REM: Java-Style Braces & Layout
+BreakBeforeBraces: Attach
+ColumnLimit: 80
 AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 
-#REM: Pointer & reference alignment (left-aligned with type: `int* ptr`, `const T& ref`)
+#REM: Pretty Aligned Parameters & Arguments
+AlignAfterOpenBracket: Align
+BinPackParameters: false
+BinPackArguments: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowAllArgumentsOnNextLine: false
+
+#REM: Clean Alignment & Pointers
+AlignConsecutiveAssignments:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+AlignConsecutiveDeclarations:
+  Enabled: false
+AlignTrailingComments: true
 PointerAlignment: Left
 
-#REM: Keep includes sorted cleanly without breaking C++20 module blocks
+#REM: C++20 & Header Hygiene
+Standard: Latest
 SortIncludes: CaseSensitive
-...
+IncludeBlocks: Regroup
+... #REM: language CPP (END)

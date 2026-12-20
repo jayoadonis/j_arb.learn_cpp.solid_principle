@@ -7,10 +7,10 @@ export module j_arb.learn_cpp.solid_principle:core.Object;
 import :core.IObject;
 
 export namespace j_arb::learn_cpp::solid_principle::core {
-  class Object : public virtual IObject {
+  class Object : public IObject {
    public:
     explicit Object() noexcept;
-    virtual ~Object();
+    virtual ~Object() override;
 
     Object(Object const& other) noexcept;
     Object(Object&& other) noexcept;
@@ -21,6 +21,6 @@ export namespace j_arb::learn_cpp::solid_principle::core {
 
     [[nodiscard]] virtual bool equals(IObject const& other) const noexcept override;
 
-    [[nodiscard]] virtual std::string toString() const noexcept override;
+    [[nodiscard]] virtual std::string toString() const override;
   };
 }  // namespace j_arb::learn_cpp::solid_principle::core
