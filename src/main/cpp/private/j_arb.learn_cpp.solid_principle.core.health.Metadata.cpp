@@ -5,8 +5,19 @@ module;
 
 module j_arb.learn_cpp.solid_principle;
 
+import :core.health.Metadata;
+
 namespace j_arb::learn_cpp::solid_principle::core::health {
-  Metadata::Metadata(std::string name) : m_name(std::move(name)) {}
+  Metadata::Metadata(std::string name)
+      : m_name(std::move(name)) {}
+
+  Metadata::~Metadata() = default;
+
+  Metadata::Metadata(Metadata const&)            = default;
+  Metadata::Metadata(Metadata&&) noexcept        = default;
+  Metadata& Metadata::operator=(Metadata const&) = default;
+  Metadata& Metadata::operator=(Metadata&&) noexcept =
+      default;
 
   std::string Metadata::getName() const {
     return this->m_name;
@@ -14,23 +25,29 @@ namespace j_arb::learn_cpp::solid_principle::core::health {
 
   std::string Metadata::toString() const {
     return std::format("{}[m_name='{}']",
-                       this->Object::toString().c_str(),
-                       this->m_name.c_str());
+                       this->Object::toString(),
+                       this->m_name);
   }
 
   std::size_t Metadata::hashCode() const noexcept {
     std::size_t seed = 1;
-    seed = 31 * 1 + std::hash<std::string>{}(this->m_name);
+    seed =
+        31 * seed + std::hash<std::string>{}(this->m_name);
     return seed;
   }
 
-  bool Metadata::equals(IObject const& other) const noexcept {
+  bool Metadata::equals(
+      IObject const& other) const noexcept {
+    if (this->Object::equals(other))
+      return true;
+    // if (this == &other)
+    //   return true;
 
-    // if(this->Object::equals(other)) return true;
-    if(this == &other) return true;
+    Metadata const* m =
+        dynamic_cast<Metadata const*>(&other);
 
-    Metadata const* m = dynamic_cast<Metadata const*>(&other);
-    
     return m != nullptr && this->m_name == m->m_name;
   }
-}  // namespace j_arb::learn_cpp::solid_principle::core::health
+}  // namespace
+   // j_arb::learn_cpp::solid_principle::core::health
+

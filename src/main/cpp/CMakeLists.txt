@@ -2,7 +2,7 @@ include(GenerateExportHeader)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-set(_base_filename
+set(_primary_module
   ${_PROJECT_GROUP}.${PROJECT_NAME})
 
 # REM: Core
@@ -64,11 +64,11 @@ target_compile_definitions(
 
 set(_generated_dir
   "${CMAKE_CURRENT_BINARY_DIR}/generated")
-set(_export_header_filepath
-  "${_generated_dir}/${_base_filename}.export.h")
+set(_generated_cxx_main_header_export_filepath
+  "${_generated_dir}/${_primary_module}.export.h")
 
 if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "INTERFACE")
-  file(WRITE "${_export_header_filepath}"
+  file(WRITE "${_generated_cxx_main_header_export_filepath}"
     "#pragma once"
     "#define ${_PROJECT_NAME_UP}_EXPORT"
     "#define ${_PROJECT_NAME_UP}_NO_EXPORT"
@@ -78,30 +78,31 @@ if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "INTERFACE")
 else()
   generate_export_header(${PROJECT_NAME}_core
     BASE_NAME "${_PROJECT_NAME_UP}"
-    EXPORT_FILE_NAME "${_export_header_filepath}")
+    EXPORT_FILE_NAME "${_generated_cxx_main_header_export_filepath}")
 endif()
 
 target_sources(${PROJECT_NAME}_core
   PUBLIC
   FILE_SET cxx_generated_headers TYPE HEADERS
   BASE_DIRS "${_generated_dir}"
-  FILES "${_export_header_filepath}")
+  FILES "${_generated_cxx_main_header_export_filepath}")
 
 unset(_generated_dir)
-unset(_export_header_filepath)
+unset(_generated_cxx_main_header_export_filepath)
 
 set(_public_cxx_main_headers "")
 set(_public_cxx_main_modules
-  public/${_base_filename}.ixx
-  public/${_base_filename}.core.IObject.ixx
-  public/${_base_filename}.core.Object.ixx
-  public/${_base_filename}.core.health.Metadata.ixx)
+  public/${_primary_module}.ixx
+  public/${_primary_module}.core.IObject.ixx
+  public/${_primary_module}.core.Object.ixx
+  public/${_primary_module}.core.health.Metadata.ixx)
 
 set(_private_cxx_main_headers "")
-set(_private_cxx_main_modules "")
-set(_private_cxx_main_sources 
-  private/${_base_filename}.core.Object.cpp
-  private/${_base_filename}.core.health.Metadata.cpp)
+set(_private_cxx_main_modules
+  private/${_primary_module}.core.internal.demangle.ixx)
+set(_private_cxx_main_sources
+  private/${_primary_module}.core.Object.cpp
+  private/${_primary_module}.core.health.Metadata.cpp)
 
 target_sources(${PROJECT_NAME}_core
   PUBLIC
@@ -112,6 +113,13 @@ target_sources(${PROJECT_NAME}_core
 
 target_sources(${PROJECT_NAME}_core
   PRIVATE
+  FILE_SET private_cxx_main_modules TYPE CXX_MODULES
+  BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/private"
+  FILES
+  ${_private_cxx_main_modules})
+
+target_sources(${PROJECT_NAME}_core
+  PRIVATE
   ${_private_cxx_main_sources})
 
 unset(_public_cxx_main_headers)
@@ -119,11 +127,12 @@ unset(_public_cxx_main_modules)
 unset(_private_cxx_main_headers)
 unset(_private_cxx_main_modules)
 unset(_private_cxx_main_sources)
+
 # REM: Core (END)
 
 # REM: App
 set(_private_cxx_main_start
-  private/${_base_filename}.main.cpp)
+  private/${_primary_module}.main.cpp)
 
 add_executable(${PROJECT_NAME}_app
   ${_private_cxx_main_start})

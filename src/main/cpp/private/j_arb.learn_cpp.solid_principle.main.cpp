@@ -1,12 +1,12 @@
 #include <cstdio>
 #include <iostream>
-// #include "j_arb.learn_cpp.solid_principle.export.h"
+#include "j_arb.learn_cpp.solid_principle.export.h"
 
 import j_arb.learn_cpp.solid_principle;
 
 using namespace j_arb::learn_cpp::solid_principle;
 
-inline void func_i(float x) {
+SOLID_PRINCIPLE_NO_EXPORT inline void func_i(float x) {
   std::fprintf(stdout, "::: %.2f\n", static_cast<double>(x));
   return;
 }

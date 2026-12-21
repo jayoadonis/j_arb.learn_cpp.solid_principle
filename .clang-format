@@ -13,7 +13,7 @@ NamespaceIndentation: All
 
 #REM: Java-Style Braces & Layout
 BreakBeforeBraces: Attach
-ColumnLimit: 80
+ColumnLimit: 60
 AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
@@ -39,4 +39,5 @@ PointerAlignment: Left
 Standard: Latest
 SortIncludes: CaseSensitive
 IncludeBlocks: Regroup
+
 ... #REM: language CPP (END)

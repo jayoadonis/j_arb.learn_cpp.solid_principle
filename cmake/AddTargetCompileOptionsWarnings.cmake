@@ -40,6 +40,7 @@ function(add_target_compile_options_warnings target_name)
       /W4
       /permissive-
       /Zc:__cplusplus
+      /wd4251 # REM: disable: 'type' needs to have dll-interface to be used by clients of class (safe for private STL members in same build)
       /w14242 # REM: 'identifier': conversion, possible loss of data
       /w14254 # REM: 'operator': conversion from 'type1' to 'type2', possible loss of data
       /w14263 # REM: member function does not override any base class virtual member function
