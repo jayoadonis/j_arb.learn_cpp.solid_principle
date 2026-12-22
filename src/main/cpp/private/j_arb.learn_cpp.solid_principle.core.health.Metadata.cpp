@@ -2,14 +2,15 @@ module;
 #include <format>
 #include <string>
 #include <typeinfo>
+#include <functional>
 
 module j_arb.learn_cpp.solid_principle;
 
 import :core.health.Metadata;
 
 namespace j_arb::learn_cpp::solid_principle::core::health {
-  Metadata::Metadata(std::string name)
-      : m_name(std::move(name)) {}
+  Metadata::Metadata(std::string name, effect::EType type)
+      : mName(std::move(name)), mType(type) {}
 
   Metadata::~Metadata() = default;
 
@@ -20,19 +21,26 @@ namespace j_arb::learn_cpp::solid_principle::core::health {
       default;
 
   std::string Metadata::getName() const {
-    return this->m_name;
+    return this->mName;
+  }
+
+  effect::EType Metadata::getType() const {
+    return this->mType;
   }
 
   std::string Metadata::toString() const {
-    return std::format("{}[m_name='{}']",
+    return std::format("{}[mName='{}', mType='{}']",
                        this->Object::toString(),
-                       this->m_name);
+                       this->mName,
+                       effect::to_string(this->mType));
   }
 
   std::size_t Metadata::hashCode() const noexcept {
     std::size_t seed = 1;
     seed =
-        31 * seed + std::hash<std::string>{}(this->m_name);
+        31 * seed + std::hash<std::string>{}(this->mName);
+    seed = 31 * seed +
+           std::hash<effect::EType>{}(this->mType);
     return seed;
   }
 
@@ -46,8 +54,8 @@ namespace j_arb::learn_cpp::solid_principle::core::health {
     Metadata const* m =
         dynamic_cast<Metadata const*>(&other);
 
-    return m != nullptr && this->m_name == m->m_name;
+    return m != nullptr && this->mName == m->mName &&
+           this->mType == m->mType;
   }
 }  // namespace
    // j_arb::learn_cpp::solid_principle::core::health
-

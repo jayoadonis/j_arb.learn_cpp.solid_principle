@@ -16,7 +16,7 @@ target_compile_features(
 
 if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "INTERFACE")
   set(_bundle_visibility INTERFACE)
-  set(_private_cxx_module_visibility INTERFACE)
+  set(_private_cxx_module_visibility PUBLIC)
   target_compile_definitions(
     ${PROJECT_NAME}_core INTERFACE
     ${_PROJECT_NAME_UP}_STATIC_DEFINE)
@@ -95,14 +95,16 @@ set(_public_cxx_main_modules
   public/${_primary_module}.ixx
   public/${_primary_module}.core.IObject.ixx
   public/${_primary_module}.core.Object.ixx
-  public/${_primary_module}.core.health.Metadata.ixx)
+  public/${_primary_module}.core.health.Metadata.ixx
+  public/${_primary_module}.core.effect.EType.ixx)
 
 set(_private_cxx_main_headers "")
 set(_private_cxx_main_modules
   private/${_primary_module}.core.internal.demangle.ixx)
 set(_private_cxx_main_sources
   private/${_primary_module}.core.Object.cpp
-  private/${_primary_module}.core.health.Metadata.cpp)
+  private/${_primary_module}.core.health.Metadata.cpp
+  private/${_primary_module}.core.effect.EType.cpp)
 
 target_sources(${PROJECT_NAME}_core
   PUBLIC
@@ -145,6 +147,10 @@ endif()
 
 set_target_properties(${PROJECT_NAME}_app PROPERTIES
   OUTPUT_NAME "$<LOWER_CASE:${PROJECT_NAME}-${PROJECT_VERSION}-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>"
+  ARCHIVE_OUTPUT_DIRECTORY
+  "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
+  LIBRARY_OUTPUT_DIRECTORY
+  "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
   RUNTIME_OUTPUT_DIRECTORY
   "$<CONFIG>/${CMAKE_INSTALL_BINDIR}")
 
