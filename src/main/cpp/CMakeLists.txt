@@ -24,11 +24,6 @@ else()
   set(_bundle_visibility PRIVATE)
   set(_private_cxx_module_visibility PRIVATE)
 
-  if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
-    add_target_compile_options_warnings(
-      ${PROJECT_NAME}_core)
-  endif()
-
   if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "STATIC")
     set_property(TARGET ${PROJECT_NAME}_core
       PROPERTY OUTPUT_NAME
@@ -50,6 +45,11 @@ else()
     "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
     RUNTIME_OUTPUT_DIRECTORY
     "$<CONFIG>/${CMAKE_INSTALL_BINDIR}")
+
+  if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
+    add_target_compile_options_warnings(
+      ${PROJECT_NAME}_core)
+  endif()
 endif()
 
 set_target_properties(
@@ -141,9 +141,7 @@ add_executable(${PROJECT_NAME}_app
 target_compile_features(${PROJECT_NAME}_app
   PRIVATE cxx_std_20)
 
-if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
-  cfg_target_common_properties(${PROJECT_NAME}_app)
-endif()
+cfg_target_common_properties(${PROJECT_NAME}_app)
 
 set_target_properties(${PROJECT_NAME}_app PROPERTIES
   OUTPUT_NAME "$<LOWER_CASE:${PROJECT_NAME}-${PROJECT_VERSION}-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>"
