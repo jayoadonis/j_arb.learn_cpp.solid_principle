@@ -18,6 +18,9 @@ string(TOUPPER "${PROJECT_NAME}"
 string(TOLOWER "j_arb.learn_cpp"
   _PROJECT_GROUP)
 
+string(TOLOWER ${_PROJECT_GROUP}.${PROJECT_NAME}
+  _PROJECT_CXX_PRIMARY_MODULE_NAME)
+
 list(APPEND CMAKE_MODULE_PATH
   "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
@@ -35,7 +38,7 @@ endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # REM: Project Options
-option(${_PROJECT_NAME_UP}_BUILD_TEST
+option(${_PROJECT_NAME_UP}_BUILD_TESTING
   "Build unit tests" ${PROJECT_IS_TOP_LEVEL})
 option(${_PROJECT_NAME_UP}_ENABLE_WARNING
   "Enable strict compiler warnings" ON)
@@ -73,7 +76,7 @@ unset(_default_core_type)
 # REM: Subdirectories
 add_subdirectory("src/main/cpp")
 
-if(BUILD_TESTING AND ${_PROJECT_NAME_UP}_BUILD_TEST)
+if(BUILD_TESTING AND ${_PROJECT_NAME_UP}_BUILD_TESTING)
   add_subdirectory("src/test/cpp")
 endif()
 

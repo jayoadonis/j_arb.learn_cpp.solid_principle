@@ -1,12 +1,13 @@
 module;
 #include <format>
+#include <functional>
 #include <string>
 #include <typeinfo>
-#include <functional>
 
 module j_arb.learn_cpp.solid_principle;
 
 import :core.health.Metadata;
+import :core.internal.demangle;
 
 namespace j_arb::learn_cpp::solid_principle::core::health {
   Metadata::Metadata(std::string name, effect::EType type)
@@ -39,8 +40,8 @@ namespace j_arb::learn_cpp::solid_principle::core::health {
     std::size_t seed = 1;
     seed =
         31 * seed + std::hash<std::string>{}(this->mName);
-    seed = 31 * seed +
-           std::hash<effect::EType>{}(this->mType);
+    seed =
+        31 * seed + std::hash<effect::EType>{}(this->mType);
     return seed;
   }
 

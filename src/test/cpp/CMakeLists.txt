@@ -1,0 +1,83 @@
+# REM: app_test [WHITE_BOX]
+include(GNUInstallDirs)
+
+# find_package(Catch2 3 REQUIRED)
+# include(Catch)
+set(_private_cxx_test_start
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.main.cpp")
+
+set(_private_cxx_test_sources)
+
+get_target_property(_core_public_modules ${_PROJECT_GROUP}::${PROJECT_NAME}
+  ${_PROJECT_NAME_UP}_PUBLIC_CXX_MODULES)
+get_target_property(_core_private_modules ${_PROJECT_GROUP}::${PROJECT_NAME}
+  ${_PROJECT_NAME_UP}_PRIVATE_CXX_MODULES)
+get_target_property(_core_private_sources ${_PROJECT_GROUP}::${PROJECT_NAME}
+  ${_PROJECT_NAME_UP}_PRIVATE_CXX_SOURCES)
+
+add_executable(${PROJECT_NAME}_app_test
+  ${_private_cxx_test_start}
+  ${_private_cxx_test_sources}
+  ${_core_private_sources})
+
+target_compile_features(${PROJECT_NAME}_app_test
+  PRIVATE cxx_std_20)
+cfg_target_common_properties(${PROJECT_NAME}_app_test)
+
+# REM: Treat all module symbols as static inside the white-box test binary
+target_compile_definitions(${PROJECT_NAME}_app_test
+  PRIVATE
+  ${_PROJECT_NAME_UP}_STATIC_DEFINE
+  ${_PROJECT_NAME_UP}_BUNDLE_NAME="${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test")
+
+# REM: Generate an independent export header for the test target so there is
+# REM: ZERO dependency or MSBuild <ProjectReference> to ${PROJECT_NAME}_core
+set(_test_generated_dir "${CMAKE_CURRENT_BINARY_DIR}/generated")
+file(WRITE "${_test_generated_dir}/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.export.h"
+  "#pragma once\n"
+  "#define ${_PROJECT_NAME_UP}_EXPORT\n"
+  "#define ${_PROJECT_NAME_UP}_NO_EXPORT\n"
+  "#define ${_PROJECT_NAME_UP}_DEPRECATED [[deprecated]]\n"
+  "#define ${_PROJECT_NAME_UP}_DEPRECATED_EXPORT ${_PROJECT_NAME_UP}_DEPRECATED\n"
+  "#define ${_PROJECT_NAME_UP}_DEPRECATED_NO_EXPORT ${_PROJECT_NAME_UP}_DEPRECATED\n")
+
+target_include_directories(${PROJECT_NAME}_app_test
+  PRIVATE
+  "${_test_generated_dir}")
+
+target_sources(${PROJECT_NAME}_app_test
+  PRIVATE
+  FILE_SET core_public_modules TYPE CXX_MODULES
+  BASE_DIRS "${PROJECT_SOURCE_DIR}/src/main/cpp/public"
+  FILES ${_core_public_modules}
+  FILE_SET core_private_modules TYPE CXX_MODULES
+  BASE_DIRS "${PROJECT_SOURCE_DIR}/src/main/cpp/private"
+  FILES ${_core_private_modules})
+
+set_target_properties(${PROJECT_NAME}_app_test
+  PROPERTIES
+  OUTPUT_NAME "$<LOWER_CASE:${PROJECT_NAME}-${PROJECT_VERSION}-test-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>"
+  ARCHIVE_OUTPUT_DIRECTORY "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
+  LIBRARY_OUTPUT_DIRECTORY "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
+  RUNTIME_OUTPUT_DIRECTORY "$<CONFIG>/${CMAKE_INSTALL_BINDIR}")
+
+if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
+  add_target_compile_options_warnings(${PROJECT_NAME}_app_test)
+endif()
+
+# target_link_libraries(${PROJECT_NAME}_app_test PRIVATE Catch2::Catch2)
+set(_read_only_resources_test_dir
+  "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
+
+if(${_PROJECT_NAME_UP}_SYNC_TEST_RESOURCE)
+  sync_target_resources(${PROJECT_NAME}_app_test
+    "${_read_only_resources_test_dir}" "resources")
+endif()
+
+# catch_discover_tests(${PROJECT_NAME}_app_test)
+unset(_test_generated_dir)
+unset(_read_only_resources_test_dir)
+unset(_private_cxx_test_sources)
+unset(_private_cxx_test_start)
+
+# REM: app_test [WHITE_BOX] (END)

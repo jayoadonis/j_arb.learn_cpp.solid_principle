@@ -2,9 +2,6 @@ include(GenerateExportHeader)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-set(_primary_module
-  ${_PROJECT_GROUP}.${PROJECT_NAME})
-
 # REM: Core
 add_library(${PROJECT_NAME}_core
   ${${_PROJECT_NAME_UP}_CORE_TYPE})
@@ -15,14 +12,12 @@ target_compile_features(
   ${PROJECT_NAME}_core PUBLIC cxx_std_20)
 
 if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "INTERFACE")
-  set(_bundle_visibility INTERFACE)
-  set(_private_cxx_module_visibility PUBLIC)
+  set(_bundle_visibility PUBLIC)
   target_compile_definitions(
     ${PROJECT_NAME}_core INTERFACE
     ${_PROJECT_NAME_UP}_STATIC_DEFINE)
 else()
   set(_bundle_visibility PRIVATE)
-  set(_private_cxx_module_visibility PRIVATE)
 
   if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "STATIC")
     set_property(TARGET ${PROJECT_NAME}_core
@@ -60,21 +55,21 @@ set_target_properties(
 target_compile_definitions(
   ${PROJECT_NAME}_core
   ${_bundle_visibility}
-  ${_PROJECT_NAME_UP}_BUNDLE_NAME="${PROJECT_NAME}")
+  ${_PROJECT_NAME_UP}_BUNDLE_NAME="${_PROJECT_CXX_PRIMARY_MODULE_NAME}")
 
 set(_generated_dir
   "${CMAKE_CURRENT_BINARY_DIR}/generated")
 set(_generated_cxx_main_header_export_filepath
-  "${_generated_dir}/${_primary_module}.export.h")
+  "${_generated_dir}/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.export.h")
 
 if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "INTERFACE")
   file(WRITE "${_generated_cxx_main_header_export_filepath}"
-    "#pragma once"
-    "#define ${_PROJECT_NAME_UP}_EXPORT"
-    "#define ${_PROJECT_NAME_UP}_NO_EXPORT"
-    "#define ${_PROJECT_NAME_UP}_DEPRECATED [[deprecated]]"
-    "#define ${_PROJECT_NAME_UP}_DEPRECATED_EXPORT ${_PROJECT_NAME_UP}_DEPRECATED"
-    "#define ${_PROJECT_NAME_UP}_DEPRECATED_NO_EXPORT ${_PROJECT_NAME_UP}_DEPRECATED")
+    "#pragma once\n"
+    "#define ${_PROJECT_NAME_UP}_EXPORT\n"
+    "#define ${_PROJECT_NAME_UP}_NO_EXPORT\n"
+    "#define ${_PROJECT_NAME_UP}_DEPRECATED [[deprecated]]\n"
+    "#define ${_PROJECT_NAME_UP}_DEPRECATED_EXPORT ${_PROJECT_NAME_UP}_DEPRECATED\n"
+    "#define ${_PROJECT_NAME_UP}_DEPRECATED_NO_EXPORT ${_PROJECT_NAME_UP}_DEPRECATED\n")
 else()
   generate_export_header(${PROJECT_NAME}_core
     BASE_NAME "${_PROJECT_NAME_UP}"
@@ -87,46 +82,59 @@ target_sources(${PROJECT_NAME}_core
   BASE_DIRS "${_generated_dir}"
   FILES "${_generated_cxx_main_header_export_filepath}")
 
+set(_public_cxx_main_modules
+  "${CMAKE_CURRENT_SOURCE_DIR}/public/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.ixx"
+  "${CMAKE_CURRENT_SOURCE_DIR}/public/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.IObject.ixx"
+  "${CMAKE_CURRENT_SOURCE_DIR}/public/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.Object.ixx"
+  "${CMAKE_CURRENT_SOURCE_DIR}/public/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.health.Metadata.ixx"
+  "${CMAKE_CURRENT_SOURCE_DIR}/public/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.effect.EType.ixx")
+
+set(_private_cxx_main_modules
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.internal.demangle.ixx")
+
+set(_private_cxx_main_sources
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.Object.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.health.Metadata.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.core.effect.EType.cpp")
+
+if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "INTERFACE")
+  target_sources(${PROJECT_NAME}_core
+    INTERFACE
+    FILE_SET public_cxx_main_modules TYPE CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/public"
+    FILES ${_public_cxx_main_modules}
+    FILE_SET private_cxx_main_modules TYPE CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/private"
+    FILES ${_private_cxx_main_modules})
+  target_sources(${PROJECT_NAME}_core
+    INTERFACE ${_private_cxx_main_sources})
+else()
+  target_sources(${PROJECT_NAME}_core
+    PUBLIC
+    FILE_SET public_cxx_main_modules TYPE CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/public"
+    FILES ${_public_cxx_main_modules})
+
+  target_sources(${PROJECT_NAME}_core
+    PRIVATE
+    FILE_SET private_cxx_main_modules TYPE CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/private"
+    FILES ${_private_cxx_main_modules})
+
+  target_sources(${PROJECT_NAME}_core
+    PRIVATE ${_private_cxx_main_sources})
+endif()
+
+# REM: Store full paths for white-box test targets
+set_target_properties(${PROJECT_NAME}_core PROPERTIES
+  ${_PROJECT_NAME_UP}_PUBLIC_CXX_MODULES "${_public_cxx_main_modules}"
+  ${_PROJECT_NAME_UP}_PRIVATE_CXX_MODULES "${_private_cxx_main_modules}"
+  ${_PROJECT_NAME_UP}_PRIVATE_CXX_SOURCES "${_private_cxx_main_sources}"
+  ${_PROJECT_NAME_UP}_GENERATED_HEADER_DIR "${_generated_dir}")
+
 unset(_generated_dir)
 unset(_generated_cxx_main_header_export_filepath)
-
-set(_public_cxx_main_headers "")
-set(_public_cxx_main_modules
-  public/${_primary_module}.ixx
-  public/${_primary_module}.core.IObject.ixx
-  public/${_primary_module}.core.Object.ixx
-  public/${_primary_module}.core.health.Metadata.ixx
-  public/${_primary_module}.core.effect.EType.ixx)
-
-set(_private_cxx_main_headers "")
-set(_private_cxx_main_modules
-  private/${_primary_module}.core.internal.demangle.ixx)
-set(_private_cxx_main_sources
-  private/${_primary_module}.core.Object.cpp
-  private/${_primary_module}.core.health.Metadata.cpp
-  private/${_primary_module}.core.effect.EType.cpp)
-
-target_sources(${PROJECT_NAME}_core
-  PUBLIC
-  FILE_SET public_cxx_main_modules TYPE CXX_MODULES
-  BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/public"
-  FILES
-  ${_public_cxx_main_modules})
-
-target_sources(${PROJECT_NAME}_core
-  PRIVATE
-  FILE_SET private_cxx_main_modules TYPE CXX_MODULES
-  BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/private"
-  FILES
-  ${_private_cxx_main_modules})
-
-target_sources(${PROJECT_NAME}_core
-  PRIVATE
-  ${_private_cxx_main_sources})
-
-unset(_public_cxx_main_headers)
 unset(_public_cxx_main_modules)
-unset(_private_cxx_main_headers)
 unset(_private_cxx_main_modules)
 unset(_private_cxx_main_sources)
 
@@ -134,7 +142,7 @@ unset(_private_cxx_main_sources)
 
 # REM: App
 set(_private_cxx_main_start
-  private/${_primary_module}.main.cpp)
+  "private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.main.cpp")
 
 add_executable(${PROJECT_NAME}_app
   ${_private_cxx_main_start})
@@ -161,12 +169,14 @@ target_link_libraries(${PROJECT_NAME}_app
   PRIVATE
   ${_PROJECT_GROUP}::${PROJECT_NAME})
 
-set(_resources_main_dir
+set(_read_only_resources_main_dir
   "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
 
 if(${_PROJECT_NAME_UP}_SYNC_MAIN_RESOURCE)
   sync_target_resources(${PROJECT_NAME}_app
-    "${_resources_main_dir}" "resources")
+    "${_read_only_resources_main_dir}" "resources")
 endif()
 
+unset(_read_only_resources_main_dir)
+unset(_private_cxx_main_start)
 # REM: App (END)
