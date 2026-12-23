@@ -94,6 +94,7 @@ if(${_PROJECT_NAME_UP}_INSTALL)
 
   set(_license_path "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
   set(_PROJECT_LICENSE_YEAR "2026")
+  set(_PROJECT_LICENSE_EMAIL "jayo.adonisraphael@gmail.com")
 
   if(EXISTS "${_license_path}")
     if(NOT IS_DIRECTORY "${_license_path}")
@@ -107,6 +108,7 @@ if(${_PROJECT_NAME_UP}_INSTALL)
         file(READ "${_lic}" _lic_content)
         string(REPLACE "<holder>" "${CPACK_PACKAGE_VENDOR}" _lic_content "${_lic_content}")
         string(REPLACE "<year>" "${_PROJECT_LICENSE_YEAR}" _lic_content "${_lic_content}")
+        string(REPLACE "<email>" "${_PROJECT_LICENSE_EMAIL}" _lic_content "${_lic_content}")
         file(APPEND "${_compound_license_filepath}" "${_lic_content}\n\n===\n\n")
       endforeach()
 

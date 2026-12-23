@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 j_arb.learn_cpp <jayo.adonisraphael@gmail.com>
+
 module;
 #include <cstdio>
 
