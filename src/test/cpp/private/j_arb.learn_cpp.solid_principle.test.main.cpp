@@ -2,6 +2,7 @@ module;
 #include <cstdio>
 #include <string>
 #include <typeinfo>
+#include <catch2/catch_test_macros.hpp>
 
 module j_arb.learn_cpp.solid_principle;
 

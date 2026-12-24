@@ -6,6 +6,8 @@ dist/
 testing/
 .misc/
 .vscode/
+CMakeUserPresets.json
+CMakePresets.json
 
 !.keep
 !.gitkeep

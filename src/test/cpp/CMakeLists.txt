@@ -1,8 +1,8 @@
 # REM: app_test [WHITE_BOX]
 include(GNUInstallDirs)
 
-# find_package(Catch2 3 REQUIRED)
-# include(Catch)
+find_package(Catch2 3 REQUIRED)
+include(Catch)
 set(_private_cxx_test_start
   "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.main.cpp")
 
@@ -63,9 +63,19 @@ set_target_properties(${PROJECT_NAME}_app_test
 
 if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
   add_target_compile_options_warnings(${PROJECT_NAME}_app_test)
+
+  if(${_PROJECT_NAME_UP}_WARNING_AS_ERROR)
+    target_compile_options(
+      ${PROJECT_NAME}_app_test
+      PRIVATE
+      $<$<CXX_COMPILER_FRONTEND_VARIANT:GNU>:-Werror>
+      $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/WX>)
+  endif()
 endif()
 
-# target_link_libraries(${PROJECT_NAME}_app_test PRIVATE Catch2::Catch2)
+target_link_libraries(${PROJECT_NAME}_app_test 
+  PRIVATE Catch2::Catch2)
+
 set(_read_only_resources_test_dir
   "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
 
@@ -74,7 +84,28 @@ if(${_PROJECT_NAME_UP}_SYNC_TEST_RESOURCE)
     "${_read_only_resources_test_dir}" "resources")
 endif()
 
-# catch_discover_tests(${PROJECT_NAME}_app_test)
+set(_test_dl_paths)
+
+# if(${_PROJECT_NAME_UP}_CORE_TYPE STREQUAL "SHARED")
+#   list(APPEND _test_dl_paths "$<TARGET_FILE_DIR:${PROJECT_NAME}_core>")
+# endif()
+
+if(WIN32 AND MSVC)
+  cmake_path(GET CMAKE_CXX_COMPILER PARENT_PATH _msvc_bin_dir)
+  list(APPEND _test_dl_paths "${_msvc_bin_dir}")
+endif()
+
+catch_discover_tests(${PROJECT_NAME}_app_test
+  # TEST_PREFIX "${PROJECT_NAME}."
+  # WORKING_DIRECTORY "$<TARGET_FILE_DIR:${PROJECT_NAME}_app_test>"
+  DISCOVERY_MODE PRE_TEST
+  DL_PATHS ${_test_dl_paths}
+  PROPERTIES
+  # LABELS "unit"
+  TIMEOUT 30)
+
+unset(_msvc_bin_dir)
+unset(_test_dl_paths)
 unset(_test_generated_dir)
 unset(_read_only_resources_test_dir)
 unset(_private_cxx_test_sources)
