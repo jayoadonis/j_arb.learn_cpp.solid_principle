@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.28)
 
+if(WIN32)
+  set(CMAKE_OBJECT_PATH_MAX 1024)
+endif()
+
 project(
   "solid_principle"
   VERSION "0.1.0"
@@ -28,6 +32,7 @@ include(GNUInstallDirs)
 include(CTest)
 include(CfgTargetCommonProperties)
 include(AddTargetCompileOptionsWarnings)
+include(AddTargetCompileSanitizers)
 include(SyncTargetResources)
 
 if(NOT CMAKE_BUILD_TYPE AND
@@ -54,6 +59,51 @@ option(${_PROJECT_NAME_UP}_SYNC_MAIN_RESOURCE
 option(${_PROJECT_NAME_UP}_SYNC_TEST_RESOURCE
   "Sync test read-only resources post-build" ON)
 
+set(${_PROJECT_NAME_UP}_SAN_MODE "none" CACHE STRING
+  "Sanitizer mode (none, address, undefined, memory, thread, or a comma-separated combination)")
+set_property(CACHE ${_PROJECT_NAME_UP}_SAN_MODE PROPERTY STRINGS
+  "none" "address" "undefined" "memory" "thread" "address,undefined")
+
+string(STRIP "${${_PROJECT_NAME_UP}_SAN_MODE}"
+  _normalized_san_mode)
+string(TOLOWER "${_normalized_san_mode}"
+  _normalized_san_mode)
+set(${_PROJECT_NAME_UP}_SAN_MODE
+  "${_normalized_san_mode}" CACHE STRING
+  "Sanitizer mode (none, address, undefined, memory, thread, or a comma-separated combination)" FORCE)
+unset(_normalized_san_mode)
+
+if(NOT "${${_PROJECT_NAME_UP}_SAN_MODE}" STREQUAL "none")
+  string(REPLACE "," ";" _san_list "${${_PROJECT_NAME_UP}_SAN_MODE}")
+  set(_invalid_tokens "${_san_list}")
+  list(FILTER _invalid_tokens EXCLUDE REGEX "^(address|undefined|memory|thread|leak)$")
+
+  #REM: Invalid if: unknown token, empty token (e.g. "address,"), >1 primary sanitizer, or leak + memory/thread
+  if(_invalid_tokens OR "${${_PROJECT_NAME_UP}_SAN_MODE}" MATCHES "(^,|,,|,$)"
+    OR ("${${_PROJECT_NAME_UP}_SAN_MODE}" MATCHES "(address|memory|thread).*(address|memory|thread)")
+    OR ("leak" IN_LIST _san_list AND ("memory" IN_LIST _san_list OR "thread" IN_LIST _san_list)))
+    message(FATAL_ERROR
+      "Invalid ${_PROJECT_NAME_UP}_SAN_MODE='${${_PROJECT_NAME_UP}_SAN_MODE}'. "
+      "Use 'none' or valid combinations (e.g., [address], [undefined], [memory], [thread], [leak], [address,undefined], [address,leak,undefined]).")
+  endif()
+
+  unset(_san_list)
+  unset(_invalid_tokens)
+
+  # REM: MSVC /fsanitize=address is incompatible with /RTC1 runtime checks
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    foreach(_cfg DEBUG RELWITHDEBINFO MINSIZEREL RELEASE)
+      string(REGEX REPLACE "/RTC[1su]" "" CMAKE_CXX_FLAGS_${_cfg} 
+        "${CMAKE_CXX_FLAGS_${_cfg}}")
+    endforeach()
+    string(REGEX REPLACE "/RTC[1su]" "" CMAKE_CXX_FLAGS 
+      "${CMAKE_CXX_FLAGS}")
+  endif()
+endif()
+
+option(${_PROJECT_NAME_UP}_SAN_RECOVER
+  "Allow sanitizers to continue execution after detecting an error" OFF)
+
 # REM: Library Type
 if(BUILD_SHARED_LIBS)
   set(_default_core_type "SHARED")
@@ -67,9 +117,17 @@ set(${_PROJECT_NAME_UP}_CORE_TYPE "${_default_core_type}"
 set_property(CACHE ${_PROJECT_NAME_UP}_CORE_TYPE
   PROPERTY STRINGS "STATIC" "SHARED" "INTERFACE")
 
-if(NOT ${_PROJECT_NAME_UP}_CORE_TYPE MATCHES "^(STATIC|SHARED|INTERFACE)$")
+string(TOUPPER "${${_PROJECT_NAME_UP}_CORE_TYPE}"
+  _normalized_core_type)
+set(${_PROJECT_NAME_UP}_CORE_TYPE
+  "${_normalized_core_type}" CACHE STRING
+  "Library build mode: STATIC, SHARED, or INTERFACE" FORCE)
+unset(_normalized_core_type)
+
+if(NOT "${${_PROJECT_NAME_UP}_CORE_TYPE}" MATCHES
+  "^(STATIC|SHARED|INTERFACE)$")
   message(FATAL_ERROR
-    "Invalid ${_PROJECT_NAME_UP}_CORE_TYPE='${${_PROJECT_NAME_UP}_CORE_TYPE}'. Must be STATIC, SHARED, or an INTERFACE.")
+    "Invalid ${_PROJECT_NAME_UP}_CORE_TYPE='${${_PROJECT_NAME_UP}_CORE_TYPE}'. Must be STATIC, SHARED, or INTERFACE.")
 endif()
 
 unset(_default_core_type)

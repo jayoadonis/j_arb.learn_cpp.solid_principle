@@ -1,6 +1,7 @@
 module;
 #include <array>
 #include <string>
+#include <cstring>
 #include <typeindex>
 #include <unordered_map>
 

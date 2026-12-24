@@ -93,7 +93,7 @@ class SolidPrinciple(ConanFile):
 
     def layout(self):
         _build_dir = self.conf.get(
-            "tools.cmake.cmake_layout:build_folder", default="out/build"
+            "tools.cmake.cmake_layout:build_folder", default="out/build/default"
         )
         cmake_layout(self, build_folder=_build_dir)
 

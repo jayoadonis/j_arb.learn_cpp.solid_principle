@@ -6,7 +6,8 @@ include(Catch)
 set(_private_cxx_test_start
   "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.main.cpp")
 
-set(_private_cxx_test_sources)
+set(_private_cxx_test_sources
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.unit.san.cpp")
 
 get_target_property(_core_public_modules ${_PROJECT_GROUP}::${PROJECT_NAME}
   ${_PROJECT_NAME_UP}_PUBLIC_CXX_MODULES)
@@ -73,8 +74,16 @@ if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
   endif()
 endif()
 
-target_link_libraries(${PROJECT_NAME}_app_test 
+add_target_compile_sanitizers(
+  ${PROJECT_NAME}_app_test
+  "${${_PROJECT_NAME_UP}_SAN_MODE}"
+  "${${_PROJECT_NAME_UP}_SAN_RECOVER}")
+
+target_link_libraries(${PROJECT_NAME}_app_test
   PRIVATE Catch2::Catch2)
+
+target_compile_definitions(${PROJECT_NAME}_app_test 
+  PRIVATE CATCH_CONFIG_NO_COUNTER)
 
 set(_read_only_resources_test_dir
   "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
@@ -85,26 +94,66 @@ if(${_PROJECT_NAME_UP}_SYNC_TEST_RESOURCE)
 endif()
 
 set(_test_dl_paths)
-
 # if(${_PROJECT_NAME_UP}_CORE_TYPE STREQUAL "SHARED")
 #   list(APPEND _test_dl_paths "$<TARGET_FILE_DIR:${PROJECT_NAME}_core>")
 # endif()
-
-if(WIN32 AND MSVC)
+if(WIN32 AND MSVC AND "${${_PROJECT_NAME_UP}_SAN_MODE}" MATCHES "address")
   cmake_path(GET CMAKE_CXX_COMPILER PARENT_PATH _msvc_bin_dir)
   list(APPEND _test_dl_paths "${_msvc_bin_dir}")
+  unset(_msvc_bin_dir)
 endif()
 
-catch_discover_tests(${PROJECT_NAME}_app_test
-  # TEST_PREFIX "${PROJECT_NAME}."
-  # WORKING_DIRECTORY "$<TARGET_FILE_DIR:${PROJECT_NAME}_app_test>"
-  DISCOVERY_MODE PRE_TEST
-  DL_PATHS ${_test_dl_paths}
-  PROPERTIES
-  # LABELS "unit"
-  TIMEOUT 30)
+set(_test_env)
+if(NOT "${${_PROJECT_NAME_UP}_SAN_MODE}" STREQUAL "none")
+  list(APPEND _test_env "UBSAN_OPTIONS=print_stacktrace=1")
+endif()
 
-unset(_msvc_bin_dir)
+#REM: Shared discovery arguments across all test passes
+set(_common_catch_args
+  DISCOVERY_MODE PRE_TEST
+  DL_PATHS ${_test_dl_paths})
+
+#REM: Shared CTest properties (must be quoted/escaped carefully when passed via list)
+set(_common_test_props TIMEOUT 30)
+string(TOLOWER "${${_PROJECT_NAME_UP}_SAN_MODE}" _san_mode_lower)
+if(NOT _san_mode_lower STREQUAL "" AND NOT _san_mode_lower STREQUAL "none" AND NOT _san_mode_lower STREQUAL "off" AND NOT _san_mode_lower STREQUAL "false")
+  list(APPEND _test_env "UBSAN_OPTIONS=print_stacktrace=1")
+  list(APPEND _common_test_props
+    FAIL_REGULAR_EXPRESSION "ERROR: (Address|Leak|Thread|UndefinedBehavior)Sanitizer|runtime error:")
+endif()
+unset(_san_mode_lower)
+
+if(_test_env)
+  #REM: Escape semicolons if _test_env ever contains multiple KEY=VAL pairs
+  string(REPLACE ";" "\\;" _escaped_env "${_test_env}")
+  list(APPEND _common_test_props ENVIRONMENT "${_escaped_env}")
+endif()
+
+#REM: Discovers all visible (non-hidden) tests and maps normal tags to CTest labels
+catch_discover_tests(${PROJECT_NAME}_app_test
+  ADD_TAGS_AS_LABELS
+  ${_common_catch_args}
+  PROPERTIES
+  ${_common_test_props})
+
+#REM: Explicitly discovers hidden unit tests ([.unit])
+catch_discover_tests(${PROJECT_NAME}_app_test
+  TEST_SPEC "[.unit]"
+  TEST_SUFFIX " [hidden_unit]"
+  ${_common_catch_args}
+  PROPERTIES
+  LABELS ".unit"
+  ${_common_test_props})
+
+#REM: Explicitly discovers hidden integration tests ([.integration])
+catch_discover_tests(${PROJECT_NAME}_app_test
+  TEST_SPEC "[.integration]"
+  TEST_SUFFIX " [hidden_integration]"
+  ${_common_catch_args}
+  PROPERTIES
+  LABELS ".integration"
+  ${_common_test_props})
+
 unset(_test_dl_paths)
 unset(_test_generated_dir)
 unset(_read_only_resources_test_dir)

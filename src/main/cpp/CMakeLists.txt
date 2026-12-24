@@ -58,6 +58,11 @@ else()
   endif()
 endif()
 
+add_target_compile_sanitizers(
+  ${PROJECT_NAME}_core
+  "${${_PROJECT_NAME_UP}_SAN_MODE}"
+  "${${_PROJECT_NAME_UP}_SAN_RECOVER}")
+
 set_target_properties(
   ${PROJECT_NAME}_core PROPERTIES
   EXPORT_NAME "${PROJECT_NAME}"
@@ -184,6 +189,11 @@ if(${_PROJECT_NAME_UP}_BUILD_APP)
         $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/WX>)
     endif()
   endif()
+
+  add_target_compile_sanitizers(
+    ${PROJECT_NAME}_app
+    "${${_PROJECT_NAME_UP}_SAN_MODE}"
+    "${${_PROJECT_NAME_UP}_SAN_RECOVER}")
 
   target_link_libraries(${PROJECT_NAME}_app
     PRIVATE

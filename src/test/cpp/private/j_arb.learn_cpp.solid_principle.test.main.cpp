@@ -1,23 +1,14 @@
-module;
-#include <cstdio>
-#include <string>
-#include <typeinfo>
-#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_session.hpp>
 
-module j_arb.learn_cpp.solid_principle;
+int main(int arg_c, char** arg_v) {
+  Catch::Session session;
 
-import :core.internal.demangle;
+  const int return_code =
+      session.applyCommandLine(arg_c, arg_v);
 
-using namespace j_arb::learn_cpp::solid_principle;
+  if (return_code != 0) {
+    return return_code;
+  }
 
-extern "C++" int main(int arg_c, char** arg_v) {
-  core::health::Metadata md1{"heal101"};
-
-  std::string x = core::internal::demangle(typeid(md1));
-
-  std::fprintf(stdout, ":::1 %s\n", x.c_str());
-
-  std::fprintf(stdout, "::: %s\n", md1.toString().c_str());
-  std::fprintf(stdout, ">>> %s\n", "Hi THERE!!!");
-  return 0;
+  return session.run();
 }
