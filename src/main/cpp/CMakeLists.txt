@@ -22,18 +22,21 @@ else()
   if("${${_PROJECT_NAME_UP}_CORE_TYPE}" STREQUAL "STATIC")
     set_property(TARGET ${PROJECT_NAME}_core
       PROPERTY OUTPUT_NAME
-      "$<LOWER_CASE:${PROJECT_NAME}-${PROJECT_VERSION}-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>")
+      "$<LOWER_CASE:${_PROJECT_GROUP}.${PROJECT_NAME}-${PROJECT_VERSION}-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>")
   else()
-    set_property(TARGET ${PROJECT_NAME}_core
-      PROPERTY OUTPUT_NAME
-      "${_PROJECT_GROUP}.${PROJECT_NAME}")
+    set_target_properties(${PROJECT_NAME}_core
+      PROPERTIES
+      OUTPUT_NAME
+      "$<LOWER_CASE:${_PROJECT_GROUP}.${PROJECT_NAME}>"
+      VERSION "${PROJECT_VERSION}"
+      SOVERSION "${PROJECT_VERSION_MAJOR}"
+      DEBUG_POSTFIX "-d"
+    )
   endif()
 
   cfg_target_common_properties(${PROJECT_NAME}_core)
   set_target_properties(${PROJECT_NAME}_core
     PROPERTIES
-    VERSION "${PROJECT_VERSION}"
-    SOVERSION "${PROJECT_VERSION_MAJOR}"
     ARCHIVE_OUTPUT_DIRECTORY
     "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
     LIBRARY_OUTPUT_DIRECTORY
@@ -44,6 +47,14 @@ else()
   if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
     add_target_compile_options_warnings(
       ${PROJECT_NAME}_core)
+
+    if(${_PROJECT_NAME_UP}_WARNING_AS_ERROR)
+      target_compile_options(
+        ${PROJECT_NAME}_core
+        PRIVATE
+        $<$<CXX_COMPILER_FRONTEND_VARIANT:GNU>:-Werror>
+        $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/WX>)
+    endif()
   endif()
 endif()
 
@@ -141,42 +152,53 @@ unset(_private_cxx_main_sources)
 # REM: Core (END)
 
 # REM: App
-set(_private_cxx_main_start
-  "private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.main.cpp")
+if(${_PROJECT_NAME_UP}_BUILD_APP)
+  set(_private_cxx_main_start
+    "private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.main.cpp")
 
-add_executable(${PROJECT_NAME}_app
-  ${_private_cxx_main_start})
-target_compile_features(${PROJECT_NAME}_app
-  PRIVATE cxx_std_20)
+  add_executable(${PROJECT_NAME}_app
+    ${_private_cxx_main_start})
+  target_compile_features(${PROJECT_NAME}_app
+    PRIVATE cxx_std_20)
 
-cfg_target_common_properties(${PROJECT_NAME}_app)
+  cfg_target_common_properties(${PROJECT_NAME}_app)
 
-set_target_properties(${PROJECT_NAME}_app PROPERTIES
-  OUTPUT_NAME "$<LOWER_CASE:${PROJECT_NAME}-${PROJECT_VERSION}-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>"
-  ARCHIVE_OUTPUT_DIRECTORY
-  "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
-  LIBRARY_OUTPUT_DIRECTORY
-  "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
-  RUNTIME_OUTPUT_DIRECTORY
-  "$<CONFIG>/${CMAKE_INSTALL_BINDIR}")
+  set_target_properties(${PROJECT_NAME}_app PROPERTIES
+    OUTPUT_NAME "$<LOWER_CASE:${_PROJECT_GROUP}.${PROJECT_NAME}-${PROJECT_VERSION}-$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}>"
+    ARCHIVE_OUTPUT_DIRECTORY
+    "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY_OUTPUT_DIRECTORY
+    "$<CONFIG>/${CMAKE_INSTALL_LIBDIR}"
+    RUNTIME_OUTPUT_DIRECTORY
+    "$<CONFIG>/${CMAKE_INSTALL_BINDIR}")
 
-if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
-  add_target_compile_options_warnings(
-    ${PROJECT_NAME}_app)
+  if(${_PROJECT_NAME_UP}_ENABLE_WARNING)
+    add_target_compile_options_warnings(
+      ${PROJECT_NAME}_app)
+
+    if(${_PROJECT_NAME_UP}_WARNING_AS_ERROR)
+      target_compile_options(
+        ${PROJECT_NAME}_app
+        PRIVATE
+        $<$<CXX_COMPILER_FRONTEND_VARIANT:GNU>:-Werror>
+        $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/WX>)
+    endif()
+  endif()
+
+  target_link_libraries(${PROJECT_NAME}_app
+    PRIVATE
+    ${_PROJECT_GROUP}::${PROJECT_NAME})
+
+  set(_read_only_resources_main_dir
+    "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
+
+  if(${_PROJECT_NAME_UP}_SYNC_MAIN_RESOURCE)
+    sync_target_resources(${PROJECT_NAME}_app
+      "${_read_only_resources_main_dir}" "resources")
+  endif()
+
+  unset(_read_only_resources_main_dir)
+  unset(_private_cxx_main_start)
 endif()
 
-target_link_libraries(${PROJECT_NAME}_app
-  PRIVATE
-  ${_PROJECT_GROUP}::${PROJECT_NAME})
-
-set(_read_only_resources_main_dir
-  "${CMAKE_CURRENT_SOURCE_DIR}/../resources")
-
-if(${_PROJECT_NAME_UP}_SYNC_MAIN_RESOURCE)
-  sync_target_resources(${PROJECT_NAME}_app
-    "${_read_only_resources_main_dir}" "resources")
-endif()
-
-unset(_read_only_resources_main_dir)
-unset(_private_cxx_main_start)
 # REM: App (END)

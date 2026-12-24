@@ -38,10 +38,14 @@ endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # REM: Project Options
+option(${_PROJECT_NAME_UP}_BUILD_APP
+  "Build app" ${PROJECT_IS_TOP_LEVEL})
 option(${_PROJECT_NAME_UP}_BUILD_TESTING
-  "Build unit tests" ${PROJECT_IS_TOP_LEVEL})
+  "Build testing" ${PROJECT_IS_TOP_LEVEL})
 option(${_PROJECT_NAME_UP}_ENABLE_WARNING
   "Enable strict compiler warnings" ON)
+option(${_PROJECT_NAME_UP}_WARNING_AS_ERROR
+  "Enable compiler warnings as error" OFF)
 option(${_PROJECT_NAME_UP}_INSTALL
   "Enable CMake install and CPack packaging rules"
   ${PROJECT_IS_TOP_LEVEL})
@@ -77,6 +81,7 @@ unset(_default_core_type)
 add_subdirectory("src/main/cpp")
 
 if(BUILD_TESTING AND ${_PROJECT_NAME_UP}_BUILD_TESTING)
+  enable_testing()
   add_subdirectory("src/test/cpp")
 endif()
 
