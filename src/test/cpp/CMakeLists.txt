@@ -7,7 +7,8 @@ set(_private_cxx_test_start
   "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.main.cpp")
 
 set(_private_cxx_unit_test_sources
-  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.unit.san.cpp")
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.unit.san.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.unit.core.health.metadata.cpp")
 
 set(_private_cxx_integration_test_sources)
 

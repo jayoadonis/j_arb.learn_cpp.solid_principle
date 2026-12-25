@@ -104,7 +104,7 @@ class SolidPrinciple(ConanFile):
 
     def _test_requirements(self):
         if not self.conf.get("tools.build:skip_test", default=False, check_type=bool):
-            self.test_requires("catch2/[3.5 <4.0]")
+            self.test_requires("catch2/[3.16 <4.0]")
 
     def requirements(self):
         pass
