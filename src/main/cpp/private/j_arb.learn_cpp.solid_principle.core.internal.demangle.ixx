@@ -1,7 +1,7 @@
 module;
 #include <array>
-#include <string>
 #include <cstring>
+#include <string>
 #include <typeindex>
 #include <unordered_map>
 
@@ -84,14 +84,19 @@ export namespace j_arb::learn_cpp::solid_principle::core::
     std::pair<std::unordered_map<std::type_index,
                                  std::string>::iterator,
               bool>
-        i = tl_cache_map.try_emplace(type_index);
+        p = tl_cache_map.try_emplace(type_index);
 
-    if (i.second) {
-      i.first->second =
-          demangle(std::string_view{type_index.name()});
+    if (p.second) {
+      try {
+        p.first->second =
+            demangle(std::string_view{type_index.name()});
+      } catch (...) {
+        tl_cache_map.erase(p.first);
+        throw;
+      }
     }
 
-    return i.first->second;
+    return p.first->second;
   }
 }  // namespace
    // j_arb::learn_cpp::solid_principle::core::internal
