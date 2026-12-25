@@ -6,8 +6,10 @@ include(Catch)
 set(_private_cxx_test_start
   "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.main.cpp")
 
-set(_private_cxx_test_sources
+set(_private_cxx_unit_test_sources
   "${CMAKE_CURRENT_SOURCE_DIR}/private/${_PROJECT_CXX_PRIMARY_MODULE_NAME}.test.unit.san.cpp")
+
+set(_private_cxx_integration_test_sources)
 
 get_target_property(_core_public_modules ${_PROJECT_GROUP}::${PROJECT_NAME}
   ${_PROJECT_NAME_UP}_PUBLIC_CXX_MODULES)
@@ -18,7 +20,8 @@ get_target_property(_core_private_sources ${_PROJECT_GROUP}::${PROJECT_NAME}
 
 add_executable(${PROJECT_NAME}_app_test
   ${_private_cxx_test_start}
-  ${_private_cxx_test_sources}
+  ${_private_cxx_unit_test_sources}
+  ${_private_cxx_integration_test_sources}
   ${_core_private_sources})
 
 target_compile_features(${PROJECT_NAME}_app_test
@@ -76,13 +79,13 @@ endif()
 
 add_target_compile_sanitizers(
   ${PROJECT_NAME}_app_test
-  "${${_PROJECT_NAME_UP}_SAN_MODE}"
+  "${${_PROJECT_NAME_UP}_SAN_MODES}"
   "${${_PROJECT_NAME_UP}_SAN_RECOVER}")
 
 target_link_libraries(${PROJECT_NAME}_app_test
   PRIVATE Catch2::Catch2)
 
-target_compile_definitions(${PROJECT_NAME}_app_test 
+target_compile_definitions(${PROJECT_NAME}_app_test
   PRIVATE CATCH_CONFIG_NO_COUNTER)
 
 set(_read_only_resources_test_dir
@@ -97,14 +100,14 @@ set(_test_dl_paths)
 # if(${_PROJECT_NAME_UP}_CORE_TYPE STREQUAL "SHARED")
 #   list(APPEND _test_dl_paths "$<TARGET_FILE_DIR:${PROJECT_NAME}_core>")
 # endif()
-if(WIN32 AND MSVC AND "${${_PROJECT_NAME_UP}_SAN_MODE}" MATCHES "address")
+if(WIN32 AND MSVC AND "${${_PROJECT_NAME_UP}_SAN_MODES}" MATCHES "address")
   cmake_path(GET CMAKE_CXX_COMPILER PARENT_PATH _msvc_bin_dir)
   list(APPEND _test_dl_paths "${_msvc_bin_dir}")
   unset(_msvc_bin_dir)
 endif()
 
 set(_test_env)
-if(NOT "${${_PROJECT_NAME_UP}_SAN_MODE}" STREQUAL "none")
+if(NOT "${${_PROJECT_NAME_UP}_SAN_MODES}" STREQUAL "none")
   list(APPEND _test_env "UBSAN_OPTIONS=print_stacktrace=1")
 endif()
 
@@ -115,13 +118,14 @@ set(_common_catch_args
 
 #REM: Shared CTest properties (must be quoted/escaped carefully when passed via list)
 set(_common_test_props TIMEOUT 30)
-string(TOLOWER "${${_PROJECT_NAME_UP}_SAN_MODE}" _san_mode_lower)
-if(NOT _san_mode_lower STREQUAL "" AND NOT _san_mode_lower STREQUAL "none" AND NOT _san_mode_lower STREQUAL "off" AND NOT _san_mode_lower STREQUAL "false")
+string(TOLOWER "${${_PROJECT_NAME_UP}_SAN_MODES}" _san_modeS_lower)
+if(NOT _san_modeS_lower STREQUAL "" AND NOT _san_modeS_lower STREQUAL "none" AND
+  NOT _san_modeS_lower STREQUAL "off" AND NOT _san_modeS_lower STREQUAL "false")
   list(APPEND _test_env "UBSAN_OPTIONS=print_stacktrace=1")
   list(APPEND _common_test_props
     FAIL_REGULAR_EXPRESSION "ERROR: (Address|Leak|Thread|UndefinedBehavior)Sanitizer|runtime error:")
 endif()
-unset(_san_mode_lower)
+unset(_san_modeS_lower)
 
 if(_test_env)
   #REM: Escape semicolons if _test_env ever contains multiple KEY=VAL pairs
@@ -157,7 +161,7 @@ catch_discover_tests(${PROJECT_NAME}_app_test
 unset(_test_dl_paths)
 unset(_test_generated_dir)
 unset(_read_only_resources_test_dir)
-unset(_private_cxx_test_sources)
+unset(_private_cxx_unit_test_sources)
 unset(_private_cxx_test_start)
 
 # REM: app_test [WHITE_BOX] (END)

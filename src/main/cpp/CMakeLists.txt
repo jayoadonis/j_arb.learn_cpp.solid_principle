@@ -60,7 +60,7 @@ endif()
 
 add_target_compile_sanitizers(
   ${PROJECT_NAME}_core
-  "${${_PROJECT_NAME_UP}_SAN_MODE}"
+  "${${_PROJECT_NAME_UP}_SAN_MODES}"
   "${${_PROJECT_NAME_UP}_SAN_RECOVER}")
 
 set_target_properties(
@@ -192,7 +192,7 @@ if(${_PROJECT_NAME_UP}_BUILD_APP)
 
   add_target_compile_sanitizers(
     ${PROJECT_NAME}_app
-    "${${_PROJECT_NAME_UP}_SAN_MODE}"
+    "${${_PROJECT_NAME_UP}_SAN_MODES}"
     "${${_PROJECT_NAME_UP}_SAN_RECOVER}")
 
   target_link_libraries(${PROJECT_NAME}_app

@@ -59,31 +59,31 @@ option(${_PROJECT_NAME_UP}_SYNC_MAIN_RESOURCE
 option(${_PROJECT_NAME_UP}_SYNC_TEST_RESOURCE
   "Sync test read-only resources post-build" ON)
 
-set(${_PROJECT_NAME_UP}_SAN_MODE "none" CACHE STRING
+set(${_PROJECT_NAME_UP}_SAN_MODES "none" CACHE STRING
   "Sanitizer mode (none, address, undefined, memory, thread, or a comma-separated combination)")
-set_property(CACHE ${_PROJECT_NAME_UP}_SAN_MODE PROPERTY STRINGS
+set_property(CACHE ${_PROJECT_NAME_UP}_SAN_MODES PROPERTY STRINGS
   "none" "address" "undefined" "memory" "thread" "address,undefined")
 
-string(STRIP "${${_PROJECT_NAME_UP}_SAN_MODE}"
+string(STRIP "${${_PROJECT_NAME_UP}_SAN_MODES}"
   _normalized_san_mode)
 string(TOLOWER "${_normalized_san_mode}"
   _normalized_san_mode)
-set(${_PROJECT_NAME_UP}_SAN_MODE
+set(${_PROJECT_NAME_UP}_SAN_MODES
   "${_normalized_san_mode}" CACHE STRING
   "Sanitizer mode (none, address, undefined, memory, thread, or a comma-separated combination)" FORCE)
 unset(_normalized_san_mode)
 
-if(NOT "${${_PROJECT_NAME_UP}_SAN_MODE}" STREQUAL "none")
-  string(REPLACE "," ";" _san_list "${${_PROJECT_NAME_UP}_SAN_MODE}")
+if(NOT "${${_PROJECT_NAME_UP}_SAN_MODES}" STREQUAL "none")
+  string(REPLACE "," ";" _san_list "${${_PROJECT_NAME_UP}_SAN_MODES}")
   set(_invalid_tokens "${_san_list}")
   list(FILTER _invalid_tokens EXCLUDE REGEX "^(address|undefined|memory|thread|leak)$")
 
   #REM: Invalid if: unknown token, empty token (e.g. "address,"), >1 primary sanitizer, or leak + memory/thread
-  if(_invalid_tokens OR "${${_PROJECT_NAME_UP}_SAN_MODE}" MATCHES "(^,|,,|,$)"
-    OR ("${${_PROJECT_NAME_UP}_SAN_MODE}" MATCHES "(address|memory|thread).*(address|memory|thread)")
+  if(_invalid_tokens OR "${${_PROJECT_NAME_UP}_SAN_MODES}" MATCHES "(^,|,,|,$)"
+    OR ("${${_PROJECT_NAME_UP}_SAN_MODES}" MATCHES "(address|memory|thread).*(address|memory|thread)")
     OR ("leak" IN_LIST _san_list AND ("memory" IN_LIST _san_list OR "thread" IN_LIST _san_list)))
     message(FATAL_ERROR
-      "Invalid ${_PROJECT_NAME_UP}_SAN_MODE='${${_PROJECT_NAME_UP}_SAN_MODE}'. "
+      "Invalid ${_PROJECT_NAME_UP}_SAN_MODES='${${_PROJECT_NAME_UP}_SAN_MODES}'. "
       "Use 'none' or valid combinations (e.g., [address], [undefined], [memory], [thread], [leak], [address,undefined], [address,leak,undefined]).")
   endif()
 
